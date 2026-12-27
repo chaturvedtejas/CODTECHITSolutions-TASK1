@@ -12,56 +12,39 @@ Duration: from JULY 20th, 2024 to SEPTEMBER 5th, 2024.
 
 Mentor: MUZAMMIL AHMED
 
-**Overview of the Code**
+## What it does
 
-This code snippet is designed to perform the initial steps of preparing a dataset for machine learning tasks in a Google Colab environment. It includes mounting Google Drive to access the dataset, loading the data, preprocessing it, and splitting it into training and testing sets.
+Turns a raw CSV table into clean numbers that a machine learning model can use:
 
-**Step-by-Step Breakdown**
+1. drops repeated rows and rows without a target
+2. splits into 80% training and 20% test rows
+3. fills empty cells (median for numbers, most common value for text)
+4. scales numbers to mean 0 and spread 1
+5. turns text into one column per category
 
-**Mount Google Drive:**
+Steps 3 to 5 are learned from the training rows only, so nothing about the test rows leaks into training.
 
-from google.colab import drive
-drive.mount('/content/drive')
-This code mounts Google Drive to the Colab environment, allowing you to access files stored in your Drive. The dataset (RawData.csv) should be located in a directory accessible via this mounted path.
+## Run it
 
-**Import Libraries:**
+```bash
+pip install -r requirements.txt
+python preprocess.py                               # example: penguins.csv
+python preprocess.py RawData.csv --target price    # your own file
+```
 
-import pandas as pd
-from sklearn.preprocessing import LabelEncoder, StandardScaler
-from sklearn.model_selection import train_test_split
-**The necessary libraries are imported:**
-pandas for data manipulation.
-LabelEncoder and StandardScaler from sklearn for encoding categorical variables and scaling features, respectively.
-train_test_split for splitting the data into training and testing sets.
-**Load the Data:**
-df = pd.read_csv('RawData.csv')
-The dataset is loaded from a CSV file into a Pandas DataFrame named df.
+The result is saved as `prepared/train.csv` and `prepared/test.csv`.
 
-**Encode Categorical Variables:**
+`penguins.csv` is the [Palmer Penguins](https://allisonhorst.github.io/palmerpenguins/) dataset (Horst, Hill and Gorman, 2020; CC0): 344 real penguins with text columns and empty cells.
 
-le = LabelEncoder()
-df['category'] = le.fit_transform(df['category'])
-This step converts categorical data in the category column into numeric format using LabelEncoder. The fit_transform method assigns a unique integer to each category in the column.
+## Tests
 
-**Split Data into Features and Target:**
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
-X = df.drop('target', axis=1)
-y = df['target']
-The dataset is split into features (X) and the target variable (y). The target column is assumed to be the column you're trying to predict.
+## Original output (September 2024)
 
-**Split Data into Training and Testing Sets:***
-
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-The dataset is further split into training and testing sets using an 80-20 split. The random_state=42 ensures reproducibility.
-
-**Feature Scaling:**
-
-scaler = StandardScaler()
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
-
-Feature scaling is applied to standardize the features in the dataset. This step scales the features so that they have a mean of 0 and a standard deviation of 1, which can improve the performance of certain machine learning algorithms.
-
-**Output:**
+This is a screenshot of the first version, which ran in Google Colab on a different file.
 
 ![Screenshot 2024-09-04 172023](https://github.com/user-attachments/assets/bcfb0652-0923-4d02-9b77-97a974f9d1fd)
