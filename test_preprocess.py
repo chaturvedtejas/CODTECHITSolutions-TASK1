@@ -14,7 +14,8 @@ def test_example_data():
     assert not X_train.isna().any().any() and not X_test.isna().any().any()
     assert np.allclose(X_train["body_mass_g"].mean(), 0) and np.allclose(X_train["body_mass_g"].std(ddof=0), 1)
     assert set(X_train.filter(like="island").to_numpy().ravel()) == {0.0, 1.0}
-    assert y_test.value_counts(normalize=True)["Gentoo"] == pytest.approx(y_train.value_counts(normalize=True)["Gentoo"], abs=0.02)
+    share = [y.value_counts(normalize=True)["Gentoo"] for y in (y_train, y_test)]
+    assert share[0] == pytest.approx(share[1], abs=0.02)
 
 
 def test_test_rows_do_not_influence_the_scaling():
